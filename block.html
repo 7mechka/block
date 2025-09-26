@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Код Разблокировки Игр</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white shadow-xl rounded-xl p-8 transition-all duration-300 transform hover:scale-[1.02]">
+        <h1 class="text-3xl font-bold text-center text-indigo-700 mb-6">🔑 Временный Код Доступа</h1>
+        <p class="text-center text-gray-600 mb-8">
+            Этот код действует в течение текущего 15-минутного интервала.
+        </p>
+
+        <!-- Элемент, который будет парсить Python-скрипт. ID "access-code" критически важен. -->
+        <div id="code-container" class="bg-indigo-50 border-4 border-indigo-200 rounded-lg p-6 text-center shadow-inner">
+            <p class="text-lg text-gray-500 mb-2">Активный Код:</p>
+            <div id="access-code" class="text-5xl font-extrabold tracking-wider text-indigo-800 animate-pulse">
+                ЗАГРУЗКА...
+            </div>
+        </div>
+
+        <p id="timer" class="text-center text-sm text-gray-500 mt-6"></p>
+
+        <div class="mt-8 pt-4 border-t border-gray-100">
+            <h2 class="text-xl font-semibold text-gray-700 mb-3">Как это работает?</h2>
+            <ul class="list-disc list-inside text-sm text-gray-500 space-y-2">
+                <li>Код меняется каждые 15 минут.</li>
+                <li>Обновите страницу, если код не изменился по истечении времени.</li>
+                <li>Сообщите этот код вашему другу для разблокировки.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Функция для генерации детерминированного кода
+        function generateCode() {
+            // Получаем текущее время в миллисекундах
+            const now = new Date();
+            // Вычисляем количество 15-минутных интервалов с начала эпохи (15 * 60 * 1000)
+            const intervalDuration = 15 * 60 * 1000;
+            const intervalCount = Math.floor(now.getTime() / intervalDuration);
+
+            // Используем интервал для создания уникальной, но предсказуемой строки.
+            // Простой хэш, чтобы код не был просто числом.
+            const baseString = "STEAM_UNL0CK_" + intervalCount.toString();
+
+            // Простая функция хэширования (DJB2) для создания 8-значного кода
+            let hash = 5381;
+            for (let i = 0; i < baseString.length; i++) {
+                hash = (hash * 33) ^ baseString.charCodeAt(i);
+            }
+            // Преобразуем хэш в положительное 8-значное число (формат: 00000000 - 99999999)
+            const code = (Math.abs(hash) % 100000000).toString().padStart(8, '0');
+
+            return { code, intervalCount, now };
+        }
+
+        function updateCodeAndTimer() {
+            const { code, intervalCount, now } = generateCode();
+
+            // Обновляем отображение кода
+            const codeElement = document.getElementById('access-code');
+            if (codeElement) {
+                codeElement.textContent = code;
+            }
+
+            // Обновляем таймер
+            const timerElement = document.getElementById('timer');
+            if (timerElement) {
+                const msUntilNextInterval = 15 * 60 * 1000 - (now.getTime() % (15 * 60 * 1000));
+                const secondsLeft = Math.floor(msUntilNextInterval / 1000);
+                const minutes = Math.floor(secondsLeft / 60);
+                const seconds = secondsLeft % 60;
+
+                timerElement.textContent = `Обновится через: ${minutes} мин ${seconds} сек`;
+            }
+        }
+
+        // Запускаем обновление кода при загрузке и затем каждую секунду для таймера
+        updateCodeAndTimer();
+        setInterval(updateCodeAndTimer, 1000);
+
+    </script>
+</body>
+</html>
